@@ -1,40 +1,16 @@
 import apiConfig from "../config/api";
+import { apiFetch } from "./api.service";
+import type { Story } from "../types/story";
+import type { StoryDetail } from "../types/story";
 
-export async function fetchStories() {
-  try {
-    const url = apiConfig.endpoints.stories.list;
-    const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-    });
-    if (!response.ok) {
-        const text = await response.text().catch(() => '<no body>');
-        const message = `Erreur de récupération des histoires (${response.status}): ${text}`;
-        throw new Error(message);
-    }
-    return await response.json();
-  } catch (error) {
-    console.error('Erreur de récupération des histoires:', error);
-    throw error;
-  }
+export function fetchStories(): Promise<Story[]> {
+  return apiFetch<Story[]>(apiConfig.endpoints.stories.list);
 }
 
-export async function fetchStoryDetail(storyId: number) {
-  try {
-    const url = apiConfig.endpoints.stories.detail(storyId);
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    if (!response.ok) {
-      const text = await response.text().catch(() => '<no body>');
-      throw new Error(`Erreur (${response.status}) lors du chargement de l'histoire : ${text}`);
-    }
-    return await response.json();
-  } catch (error) {
-    console.error('Erreur de récupération des détails de l\'histoire:', error);
-    throw error;
-  }
+export function fetchStoryDetail(
+  storyId: number
+): Promise<StoryDetail> {
+  return apiFetch<StoryDetail>(
+    apiConfig.endpoints.stories.detail(storyId)
+  );
 }

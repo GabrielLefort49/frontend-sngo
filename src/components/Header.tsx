@@ -5,6 +5,7 @@ export function Header() {
          <header>
             <nav>
                 <NavLink to="/">Accueil</NavLink>
+                <NavLink to="/stories">Histoires</NavLink>
                 <NavLink to="/login">Connexion</NavLink>
             </nav>
         </header>

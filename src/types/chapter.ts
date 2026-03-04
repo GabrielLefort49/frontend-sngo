@@ -5,7 +5,7 @@ export interface Chapter {
   id: number;
   story_id: number;
   content: string;
-  order_index: number;
+  orderIndex: number;
   is_anonymous: boolean;
   vote_threshold: number;
   char_limit: number;

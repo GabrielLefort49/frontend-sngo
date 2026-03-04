@@ -10,3 +10,10 @@ export interface Story {
   author?: User; 
   chapters?: Chapter[]; 
 }
+
+interface StoryDetail {
+  id: number
+  title: string
+  summary: string
+  chapters: Chapter[]
+}

@@ -1,43 +1,89 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { fetchStoryDetail } from "../services/stories.service";
+import { fetchChapterComments } from "../services/comments.service";
+import type { StoryDetailResponse } from "../types/story-detail";
+import type { Chapter, Comment } from "../types";
 
 function StoryDetailPage() {
-    const { id } = useParams<{ id: string }>();
-    const [story, setStory] = useState<Story | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+  const { id } = useParams<{ id: string }>();
+  const [data, setData] = useState<StoryDetailResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        async function fetchData() {
-            if (!id) {
-                setError("Aucun ID d'histoire fourni");
-                setLoading(false);
-                return;
-            }
+  useEffect(() => {
+    async function fetchData() {
+      if (!id) {
+        setError("Aucun ID d'histoire fourni");
+        setLoading(false);
+        return;
+      }
 
-            try {
-                const data = await fetchStoryDetail(Number(id));
-                setStory(data);
-            } catch (err: any) {
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        }
-        fetchData();
-    }, [id]);
+      try {
+        const storyData = await fetchStoryDetail(Number(id));
 
-    if (loading) return <p>Chargement en cours...</p>
-    if (error) return <p>Erreur : {error}</p>
+        // Pour chaque chapter, fetch les commentaires
+        const chaptersWithComments = await Promise.all(
+          storyData.chapters.map(async (chapter: Chapter) => {
+            const comments: Comment[] = await fetchChapterComments(chapter.id);
+            return { ...chapter, comments };
+          })
+        );
 
-    return (
-        <>
-            <h1>Détails de l'histoire</h1>
-            <p>{story.title}</p>
-            <p>{story.summary}</p>
-        </>
-    );
+        setData({
+          story: storyData.story,
+          chapters: chaptersWithComments,
+        });
+      } catch (err: unknown) {
+        if (err instanceof Error) setError(err.message);
+        else setError("Erreur inconnue");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
+  }, [id]);
+
+  if (loading) return <p>Chargement en cours...</p>;
+  if (error) return <p>Erreur : {error}</p>;
+  if (!data) return <p>Aucune histoire trouvée.</p>;
+
+  const { story, chapters } = data;
+
+  return (
+    <>
+      <h1>{story.title}</h1>
+      <p>{story.summary}</p>
+
+      {chapters.length > 0 ? (
+        <div>
+          <h2>Chapitres</h2>
+
+          {chapters.map((chapter: Chapter) => (
+            <div key={chapter.id} style={{ marginBottom: "2rem" }}>
+              <h3>Chapitre {chapter.orderIndex}</h3>
+              <p>{chapter.content}</p>
+
+              {chapter.comments?.length ? (
+                <div style={{ marginLeft: "1rem" }}>
+                  <h4>Commentaires :</h4>
+                  {chapter.comments.map((comment: Comment) => (
+                    <p key={comment.id}>
+                      <strong>{comment.user?.pseudo ?? "Anonyme"} :</strong>{" "}
+                      {comment.content}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p>Aucun chapitre pour cette histoire.</p>
+      )}
+    </>
+  );
 }
-export default StoryDetailPage
-    
+
+export default StoryDetailPage;

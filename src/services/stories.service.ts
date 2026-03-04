@@ -23,14 +23,14 @@ export async function fetchStories() {
 
 export async function fetchStoryDetail(storyId: number) {
   try {
-    const response = await fetch(`${apiConfig.endpoints.stories.detail}/${storyId}`, {
+    const url = apiConfig.endpoints.stories.detail(storyId);
+    const response = await fetch(url, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
     });
     if (!response.ok) {
-      throw new Error('Erreur de récupération des détails de l\'histoire');
+      const text = await response.text().catch(() => '<no body>');
+      throw new Error(`Erreur (${response.status}) lors du chargement de l'histoire : ${text}`);
     }
     return await response.json();
   } catch (error) {

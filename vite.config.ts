@@ -7,10 +7,14 @@ export default defineConfig({
   server: {
     port: 8082,
     proxy: {
+      // keep the `/api` prefix so the backend sees the same path it would
+      // normally serve. previously the rewrite stripped `/api` which could
+      // result in 404s if the server routes are mounted under `/api`.
       '/api': {
         target: 'http://localhost:8081',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
+        // no rewrite – preserve path
+        // rewrite: (path) => path,  // default behaviour
       },
     },
   },

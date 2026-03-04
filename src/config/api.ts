@@ -1,9 +1,8 @@
-const API_BASE_URL = import.meta.env.API_URL;
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 export const apiConfig = {
   baseURL: API_BASE_URL,
   
-  // Endpoints
   endpoints: {
     auth: {
       login: `${API_BASE_URL}/auth/login`,

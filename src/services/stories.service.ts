@@ -8,9 +8,11 @@ export function fetchStories(): Promise<Story[]> {
 }
 
 export function fetchStoryDetail(
-  storyId: number
+  storyId: number,
+  token: string
 ): Promise<StoryDetail> {
   return apiFetch<StoryDetail>(
-    apiConfig.endpoints.stories.detail(storyId)
+    apiConfig.endpoints.stories.detail(storyId),
+    token
   );
 }

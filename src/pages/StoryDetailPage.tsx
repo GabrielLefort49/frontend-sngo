@@ -4,12 +4,15 @@ import { fetchStoryDetail } from "../services/stories.service";
 import { fetchChapterComments } from "../services/comments.service";
 import type { StoryDetailResponse } from "../types/story-detail";
 import type { Chapter, Comment } from "../types";
+import { useApiKey } from "../components/providers/ApiKeyContext";
 
 function StoryDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [data, setData] = useState<StoryDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const {key} = useApiKey();
 
   useEffect(() => {
     async function fetchData() {
@@ -20,7 +23,7 @@ function StoryDetailPage() {
       }
 
       try {
-        const storyData = await fetchStoryDetail(Number(id));
+        const storyData = await fetchStoryDetail(Number(id), key);
 
         // Pour chaque chapter, fetch les commentaires
         const chaptersWithComments = await Promise.all(
